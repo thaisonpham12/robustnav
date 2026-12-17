@@ -25,6 +25,7 @@ from robustnav.envs.nav_env import (
     ROOM_DIAGONAL,
     NavEnv,
     action_to_cmd,
+    cmd_to_action,
 )
 from robustnav.envs.robot import cmd_to_wheels, yaw
 
@@ -392,3 +393,34 @@ def test_same_seed_and_actions_give_the_same_trajectory():
     assert np.array_equal(obs_a, obs_b)
     assert rewards_a == rewards_b
     assert not np.array_equal(obs_a[0], obs_c[0])
+
+
+# --- Command to action and privileged information ---
+
+
+@pytest.mark.parametrize("v, w", [(0.0, 0.0), (0.6, 0.0), (0.3, 2.0), (0.15, -1.2)])
+def test_cmd_to_action_inverts_action_to_cmd(v, w):
+    action = cmd_to_action(v, w)
+    assert action.dtype == np.float32
+    assert action_to_cmd(action) == pytest.approx((v, w), abs=1e-6)
+
+
+def test_cmd_to_action_clips_to_the_action_space():
+    assert cmd_to_action(1.0, 5.0) == pytest.approx([1.0, 1.0])
+    assert cmd_to_action(-0.1, -5.0) == pytest.approx([-1.0, -1.0])
+
+
+def test_privileged_info_gives_the_true_pose_and_the_map():
+    env = NavEnv()
+    obs, _ = env.reset(seed=0, options={"map_seed": 3})
+    for _ in range(5):
+        obs, *_ = env.step(FORWARD)
+    (x, y, heading), nav_map = env.privileged_info()
+    assert (x, y) == (env.data.qpos[0], env.data.qpos[1])
+    assert heading == yaw(env.data)
+    assert nav_map == generate_map(3)
+    # Plain numbers, not views into the simulation state
+    assert all(type(value) is float for value in (x, y, heading))
+    # Asking for it changes nothing, and the observation does not contain it
+    assert obs.shape == (43,)
+    assert np.array_equal(env.privileged_info()[0], (x, y, heading))

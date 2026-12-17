@@ -98,11 +98,13 @@ def world_to_cell(x, y):
     )
 
 
-def has_path(blocked, start, goal):
-    """True if goal can be reached from start on the grid.
+def bfs_path(blocked, start, goal):
+    """A path from start to goal with the fewest moves, as a list of cells
+    (both ends included), or None if there is none.
 
     Moves go to the 8 neighbours. A diagonal move is allowed only if both
     orthogonal cells next to it are free, so the path never cuts a corner.
+    Fewest moves is not shortest length: a diagonal counts as one move.
     """
     nx, ny = blocked.shape
 
@@ -110,25 +112,33 @@ def has_path(blocked, start, goal):
         return 0 <= ix < nx and 0 <= iy < ny and not blocked[ix, iy]
 
     if not free(*start) or not free(*goal):
-        return False
-    visited = {start}
+        return None
+    came_from = {start: None}  # also the set of visited cells
     queue = deque([start])
     while queue:
         ix, iy = queue.popleft()
         if (ix, iy) == goal:
-            return True
+            path = [goal]
+            while came_from[path[-1]] is not None:
+                path.append(came_from[path[-1]])
+            return path[::-1]
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
                 if dx == 0 and dy == 0:
                     continue
                 nxt = (ix + dx, iy + dy)
-                if not free(*nxt) or nxt in visited:
+                if not free(*nxt) or nxt in came_from:
                     continue
                 if dx != 0 and dy != 0 and not (free(ix + dx, iy) and free(ix, iy + dy)):
                     continue  # diagonal would cut a corner
-                visited.add(nxt)
+                came_from[nxt] = (ix, iy)
                 queue.append(nxt)
-    return False
+    return None
+
+
+def has_path(blocked, start, goal):
+    """True if goal can be reached from start on the grid (see bfs_path)."""
+    return bfs_path(blocked, start, goal) is not None
 
 
 def random_obstacle(rng):
