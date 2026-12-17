@@ -192,6 +192,15 @@ def test_noisy_ranges_are_clipped_to_0_and_max_range():
     assert noisy.max() == MAX_RANGE
 
 
+def test_no_hit_rays_also_get_noise():
+    # Rays that hit nothing read 3.0; noise is added before clipping, so some
+    # read slightly below 3.0 and none above it.
+    ranges = np.full(1000, MAX_RANGE)
+    noisy = add_noise(ranges, 0.05, np.random.default_rng(0))
+    assert (noisy < MAX_RANGE).any()
+    assert noisy.max() == MAX_RANGE
+
+
 def test_noise_does_not_modify_input():
     ranges = np.full(N_RAYS, 1.0)
     add_noise(ranges, 0.05, np.random.default_rng(0))
