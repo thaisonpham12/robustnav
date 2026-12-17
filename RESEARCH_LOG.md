@@ -50,3 +50,11 @@ One entry per experiment. Template:
 - Result (số liệu, link hình): all 5 episodes ended in collision after 15, 15, 37, 63 and 76 steps; returns -9.68 to -12.42, collision term -10 each, goal term 0. Mean reset 19.2 ms over 5 resets (min 13.6, max 29.6); 1331 env steps/s over 206 steps, resets excluded. `results/random_policy.csv`, `results/random_policy/map_*.svg`.
 - Interpretation: the random policy collides quickly, so the collision penalty dominates its return. Timing comes from only 5 resets and 206 steps on one machine.
 - Next step: review the path SVGs; video of a random policy in its own PR.
+
+## 2026-12-17: A* + PID on training maps, untuned
+- Hypothesis: none; first closed-loop check of A* + PID before tuning on validation (PR 9).
+- Change (chỉ một thay đổi): first run of the classical controller; starting gains kp=2, ki=0, kd=0, lookahead 0.4 m, slow radius 1 m.
+- Command / config / commit: `python scripts/run_classical.py` at commit be9ec2e; training maps 0-9, C0 (friction 1.0, payload 0, noise 0).
+- Result (số liệu, link hình): 9/10 reached the goal (91-164 steps). Map 1: collision after 15 steps, chassis against obstacle_1. Smallest clearance of the chassis center along the driven path: 0.179 m on map 1 (chassis radius 0.18 m), 0.182 m on map 2, below the 0.25 m planning margin on maps 1, 2, 3, 4 and 6. `results/classical_train.csv`, `results/classical_train/map_*.svg`.
+- Interpretation: map 1 starts with a 53 degree heading error; v = 0.6 cos(error) keeps the robot moving at about 0.34 m/s while it turns, so it arcs about 0.15 m off the plan toward an obstacle that the plan passes with only 0.07 m to spare, and the P gain brings it back too slowly. The driven path cuts inside the 0.25 m margin on half the maps, so the margin is thin for this controller.
+- Next step: PR 9, tune on validation maps only (C0), aiming for SR >= 95%.

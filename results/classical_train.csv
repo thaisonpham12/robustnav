@@ -1,0 +1,11 @@
+method,train_seed,condition,friction_scale,payload_frac,lidar_std_m,map_seed,outcome,steps,time_s,path_length_m,git_commit,planned_length_m,min_clearance_m
+astar_pid,,C0,1.0000,0.0000,0.0000,0,goal,115,11.5000,5.5197,be9ec2e,5.8817,0.2733
+astar_pid,,C0,1.0000,0.0000,0.0000,1,collision,15,1.5000,0.6384,be9ec2e,4.8081,0.1789
+astar_pid,,C0,1.0000,0.0000,0.0000,2,goal,154,15.4000,7.9354,be9ec2e,8.3356,0.1819
+astar_pid,,C0,1.0000,0.0000,0.0000,3,goal,114,11.4000,5.3028,be9ec2e,5.7173,0.2436
+astar_pid,,C0,1.0000,0.0000,0.0000,4,goal,164,16.4000,8.5972,be9ec2e,8.9716,0.2138
+astar_pid,,C0,1.0000,0.0000,0.0000,5,goal,96,9.6000,4.7219,be9ec2e,4.9675,0.5003
+astar_pid,,C0,1.0000,0.0000,0.0000,6,goal,107,10.7000,4.9480,be9ec2e,5.2997,0.2388
+astar_pid,,C0,1.0000,0.0000,0.0000,7,goal,99,9.9000,4.5563,be9ec2e,4.7427,0.3507
+astar_pid,,C0,1.0000,0.0000,0.0000,8,goal,91,9.1000,3.9464,be9ec2e,4.3024,0.3163
+astar_pid,,C0,1.0000,0.0000,0.0000,9,goal,110,11.0000,5.7397,be9ec2e,6.0745,0.3060
