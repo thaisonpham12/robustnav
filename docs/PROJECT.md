@@ -44,9 +44,12 @@ Cả ba phương pháp xuất cùng một lệnh `(v, w)` với cùng giới h�
 | Ma sát chuẩn của sàn và bánh | trượt 0.8, `condim=3` |
 | Thân | trụ, bán kính 0.18 m, cao 0.08 m, 4.6 kg, tâm cách sàn 0.09 m |
 | Bánh | trụ, rộng 0.03 m, 0.15 kg mỗi bánh, `damping=0.001` |
-| Bi đỡ | 2 cầu bán kính 0.02 m, 0.05 kg, tại x = +0.13 và -0.13 m |
+| Vị trí bánh | tâm tại x = 0, y = ±0.15 m, z = 0.05 m; là body con của thân, khớp hinge quanh trục y |
+| Bi đỡ | 2 cầu bán kính 0.02 m, 0.05 kg, tại x = +0.13 và -0.13 m, tâm z = 0.02 m (chạm sàn cùng lúc với bánh) |
+| Body thân | trụ thân và hai bi đỡ là geom gắn cố định vào cùng một body: 4.6 + 2 x 0.05 = 4.7 kg |
 | Ma sát bi đỡ | 0.001, `priority=1`, `condim=3` |
-| Actuator | `velocity`, `kv=0.2`, `forcerange` theo mô-men tối đa |
+| Actuator | `velocity`, `kv=0.2`, `forcerange` theo mô-men tối đa, `ctrlrange` ±18 rad/s |
+| Quy ước dấu | bánh quay dương thì robot tiến; `w > 0` là quay trái (ngược chiều kim đồng hồ nhìn từ trên) |
 | Solver | `implicitfast`, `cone="elliptic"`, `impratio=10` |
 | Mô-men tối đa mỗi bánh | 0.4 Nm |
 | Vận tốc tiến | 0 đến 0.6 m/s (không lùi) |
@@ -64,7 +67,9 @@ Bi đỡ bắt buộc có `priority` cao hơn sàn và bánh. Nếu không, MuJo
 
 **Ma sát:** chỉ nhân thành phần trượt (`friction[0]`) của sàn và hai bánh. Giữ nguyên bi đỡ. Với `condim=3`, thành phần xoắn và lăn không có tác dụng.
 
-**Tải trọng:** tải được coi là phân bố giống thân. Phần khối lượng thêm bằng tỉ lệ nhân với tổng 5 kg, cộng hết vào thân; quán tính thân nhân cùng hệ số với khối lượng thân, rồi gọi `mj_setConst`.
+**Tải trọng:** tải được coi là phân bố giống thân. Phần khối lượng thêm bằng `payload_frac * 5 kg`, cộng hết vào body thân (4.7 kg). Hệ số nhân `1 + payload_frac * 5.0 / 4.7` áp dụng cho cả khối lượng và quán tính của body thân, rồi gọi `mj_setConst`. Bánh không bị nhân.
+
+`ctrlrange` ±18 rad/s là tốc độ bánh lớn nhất mà giới hạn lệnh cho phép: `(0.6 + 2.0 * 0.15) / 0.05`. Bánh nằm một phần trong thể tích thân; MuJoCo mặc định bỏ qua tiếp xúc giữa body cha và body con, nên bánh phải là body con của thân.
 
 Giới hạn mô-men là bắt buộc. Nếu động cơ mạnh vô hạn, tải trọng gần như không ảnh hưởng và thí nghiệm mất ý nghĩa.
 
@@ -245,10 +250,11 @@ robustnav/
 ├── docs/PROJECT.md
 ├── configs/            # env.yaml, ppo.yaml, ppo_dr.yaml, eval.yaml
 ├── src/robustnav/
-│   ├── envs/           # nav_env.py, robot.xml, maps.py, lidar.py, perturb.py
+│   ├── envs/           # nav_env.py, robot.xml, robot.py, maps.py, lidar.py, perturb.py
 │   ├── control/        # astar.py, pid.py, follower.py
 │   ├── rl/             # train.py, policy.py
 │   └── eval/           # run.py, metrics.py, plots.py
+├── scripts/            # kinematics_check.py: đo bảng mục 2.3
 ├── tests/
 └── results/            # CSV và hình; không commit checkpoint lớn
 ```
@@ -270,7 +276,7 @@ Mỗi giai đoạn là một hoặc vài pull request. Chưa đạt điều ki�
 3. Viết `perturb.py` để đổi ma sát và tải.
 4. Lặp lại bảng ở mục 2.3 trên model của bạn.
 
-**Hoàn thành khi:** CI xanh, và ma sát thấp làm quãng đường dừng dài hơn rõ rệt.
+**Hoàn thành khi:** CI xanh, và ba test xu hướng ở mục 2.3 đều qua (quãng đường dừng ở ma sát x0.2 ít nhất gấp đôi chuẩn; tải +40% làm t90 dài hơn; robot vượt 0.54 m/s ở điều kiện chuẩn).
 
 **Lỗi dễ gặp**
 
