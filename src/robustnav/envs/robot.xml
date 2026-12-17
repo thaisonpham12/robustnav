@@ -1,0 +1,57 @@
+<!--
+  Differential-drive robot on a flat floor. Values from PROJECT.md section 2.2.
+  Frames: x forward, y left, z up. Lengths in m, masses in kg, angles in rad.
+-->
+<mujoco model="robustnav_robot">
+  <!-- Physics step 0.005 s; implicitfast is stable with velocity actuators;
+       elliptic friction cones with impratio=10 reduce wheel slip artifacts. -->
+  <option timestep="0.005" integrator="implicitfast" cone="elliptic" impratio="10"/>
+
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1"/>
+
+    <!-- Floor: sliding friction 0.8. perturb.py scales friction[0] of this geom. -->
+    <geom name="floor" type="plane" size="5 5 0.1"
+          friction="0.8 0.005 0.0001" condim="3" rgba="0.8 0.8 0.8 1"/>
+
+    <!-- Chassis body: origin at the chassis center, 0.09 m above the floor. -->
+    <body name="chassis" pos="0 0 0.09">
+      <freejoint name="root"/>
+
+      <!-- Chassis cylinder: radius 0.18, half-height 0.04 (height 0.08), 4.6 kg. -->
+      <geom name="chassis" type="cylinder" size="0.18 0.04" mass="4.6"
+            rgba="0.2 0.4 0.8 1"/>
+
+      <!-- Casters: spheres fixed to the chassis body, centers 0.02 m above the floor.
+           priority="1" makes their own friction (0.001) win over the floor's 0.8. -->
+      <geom name="caster_front" type="sphere" size="0.02" pos="0.13 0 -0.07" mass="0.05"
+            friction="0.001 0.005 0.0001" condim="3" priority="1" rgba="0.3 0.3 0.3 1"/>
+      <geom name="caster_back" type="sphere" size="0.02" pos="-0.13 0 -0.07" mass="0.05"
+            friction="0.001 0.005 0.0001" condim="3" priority="1" rgba="0.3 0.3 0.3 1"/>
+
+      <!-- Wheels: child bodies, centers at y = +/-0.15 and 0.05 m above the floor.
+           The hinge spins about y; positive rotation rolls the robot forward (+x).
+           zaxis="0 1 0" turns the cylinder (axis along its local z) to lie along y.
+           size = radius 0.05, half-width 0.015 (width 0.03). -->
+      <body name="wheel_left" pos="0 0.15 -0.04">
+        <joint name="wheel_left" type="hinge" axis="0 1 0" damping="0.001"/>
+        <geom name="wheel_left" type="cylinder" size="0.05 0.015" zaxis="0 1 0" mass="0.15"
+              friction="0.8 0.005 0.0001" condim="3" rgba="0.1 0.1 0.1 1"/>
+      </body>
+      <body name="wheel_right" pos="0 -0.15 -0.04">
+        <joint name="wheel_right" type="hinge" axis="0 1 0" damping="0.001"/>
+        <geom name="wheel_right" type="cylinder" size="0.05 0.015" zaxis="0 1 0" mass="0.15"
+              friction="0.8 0.005 0.0001" condim="3" rgba="0.1 0.1 0.1 1"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- Velocity servos: torque = kv * (ctrl - wheel speed), clipped to +/-0.4 Nm.
+       ctrl is the target wheel speed in rad/s. Order: ctrl[0] left, ctrl[1] right. -->
+  <actuator>
+    <velocity name="left" joint="wheel_left" kv="0.2"
+              ctrlrange="-18 18" forcerange="-0.4 0.4"/>
+    <velocity name="right" joint="wheel_right" kv="0.2"
+              ctrlrange="-18 18" forcerange="-0.4 0.4"/>
+  </actuator>
+</mujoco>

@@ -105,6 +105,8 @@ Giới hạn mô-men là bắt buộc. Nếu động cơ mạnh vô hạn, tải
 
 Ma sát x1.6 chỉ ảnh hưởng khi quay. Nó không nằm trong bộ điều kiện chính, nhưng có thể thêm làm điều kiện phụ.
 
+**Hạn chế của model:** khả năng quay phụ thuộc vào hình học tiếp xúc của bánh. Bánh là hình trụ rộng 3 cm, nên MuJoCo tạo nhiều điểm tiếp xúc trên bề rộng bánh, và ma sát tại các điểm đó cản chuyển động xoay. Bánh thật có vùng tiếp xúc biến dạng và lốp mềm, nên tốc độ quay đo được ở đây (và mức thay đổi theo ma sát) là đặc trưng của model này, không phải của robot thật. Cần ghi hạn chế này trong README.
+
 ### 2.4 Bản đồ
 
 - Phòng 8 x 8 m có tường, 6 đến 12 vật cản tròn hoặc hộp, bán kính hoặc nửa cạnh 0.2 đến 0.5 m.
