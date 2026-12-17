@@ -34,3 +34,11 @@ One entry per experiment. Template:
   The three trend tests in 2.3 pass: stop distance at x0.2 is 2.6x nominal, +40% payload
   raises t90 from 0.180 to 0.250 s, and the robot reaches 0.54 m/s at nominal.
 - Next step: Phase 1 is done once CI is green on this branch. Then Phase 2 (environment).
+
+## 2026-12-17: Straight-line clearance on validation maps
+- Hypothesis: none; a first measure of map difficulty before Phase 3.
+- Change (one change only): none; first measurement of the map generator after the bias fix.
+- Command / config / commit: `python scripts/map_stats.py`, commit 7848413, `n_obstacles=(6, 12)`. Validation seeds 10000-10049 only.
+- Result (numbers, link to figures): 23/50 validation maps (46%) have a straight line from start to goal with clearance >= 0.18 m (robot radius).
+- Interpretation: about half of the validation maps could be solved without avoiding any obstacle. The straight-to-goal baseline in Phase 3 (PROJECT.md 4.5) will show how many are solved in practice.
+- Next step: decide map difficulty on validation in Phase 3, before PPO training.
