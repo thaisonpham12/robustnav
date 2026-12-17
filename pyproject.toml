@@ -9,6 +9,7 @@ description = "Robustness benchmark: A*+PID vs PPO vs PPO+DR for a differential-
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "gymnasium==1.4.0",
     "mujoco==4.1.0",
     "numpy==2.5.5",
 ]

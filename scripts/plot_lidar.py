@@ -12,20 +12,13 @@ import sys
 from pathlib import Path
 
 import mujoco
+import topdown_svg as svg
 
 from robustnav.envs.lidar import MAX_RANGE, RAY_ANGLES, scan
-from robustnav.envs.maps import ROOM_HALF, TRAIN_SEEDS, generate_map
+from robustnav.envs.maps import TRAIN_SEEDS, generate_map
 from robustnav.envs.scene import build_scene
 
 OUT = Path(__file__).resolve().parent.parent / "results" / "lidar_rays.svg"
-SCALE = 60  # pixels per metre
-MARGIN = 20  # pixels
-ROBOT_RADIUS = 0.18  # m
-
-
-def px(x, y):
-    """World (x, y) in m to SVG pixels. SVG y grows downward, so flip it."""
-    return MARGIN + (x + ROOM_HALF) * SCALE, MARGIN + (ROOM_HALF - y) * SCALE
 
 
 def main():
@@ -40,26 +33,11 @@ def main():
     x0, y0 = nav_map.start
     heading = nav_map.start_yaw
 
-    size = 2 * ROOM_HALF * SCALE + 2 * MARGIN
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size + 40}">',
-        '<rect width="100%" height="100%" fill="white"/>',
-        f'<rect x="{MARGIN}" y="{MARGIN}" width="{size - 2 * MARGIN}" '
-        f'height="{size - 2 * MARGIN}" fill="none" stroke="black" stroke-width="3"/>',
-    ]
-    for ob in nav_map.obstacles:
-        cx, cy = px(ob.x, ob.y)
-        r = ob.size * SCALE
-        if ob.kind == "circle":
-            parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#d0743c"/>')
-        else:
-            parts.append(
-                f'<rect x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" fill="#d0743c"/>'
-            )
+    parts = svg.room_and_obstacles(nav_map)
 
-    sx, sy = px(x0, y0)
+    sx, sy = svg.px(x0, y0)
     for i, (r, angle) in enumerate(zip(ranges, heading + RAY_ANGLES, strict=True)):
-        ex, ey = px(x0 + r * math.cos(angle), y0 + r * math.sin(angle))
+        ex, ey = svg.px(x0 + r * math.cos(angle), y0 + r * math.sin(angle))
         if i == 0:
             color, width = "blue", 2.5
         elif r < MAX_RANGE:
@@ -74,20 +52,20 @@ def main():
             parts.append(f'<circle cx="{ex}" cy="{ey}" r="2.5" fill="{color}"/>')
 
     parts.append(
-        f'<circle cx="{sx}" cy="{sy}" r="{ROBOT_RADIUS * SCALE}" fill="none" stroke="black"/>'
+        f'<circle cx="{sx}" cy="{sy}" r="{svg.ROBOT_RADIUS * svg.SCALE}" fill="none" '
+        f'stroke="black"/>'
     )
-    gx, gy = px(*nav_map.goal)
+    gx, gy = svg.px(*nav_map.goal)
     parts.append(f'<circle cx="{gx}" cy="{gy}" r="6" fill="green"/>')
     hits = int((ranges < MAX_RANGE).sum())
     parts.append(
-        f'<text x="{MARGIN}" y="{size + 25}" font-family="sans-serif" font-size="14">'
-        f"train map {seed}: start ({x0:.2f}, {y0:.2f}), heading {math.degrees(heading):.0f} deg, "
-        f"{hits}/{len(ranges)} rays hit. Blue = ray 0, green = goal.</text>"
+        svg.caption(
+            f"train map {seed}: start ({x0:.2f}, {y0:.2f}), "
+            f"heading {math.degrees(heading):.0f} deg, "
+            f"{hits}/{len(ranges)} rays hit. Blue = ray 0, green = goal."
+        )
     )
-    parts.append("</svg>")
-
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text("\n".join(parts) + "\n", encoding="utf-8")
+    svg.write(OUT, parts)
     print(f"wrote {OUT}")
     for i, r in enumerate(ranges):
         print(f"ray {i:2d} ({math.degrees(RAY_ANGLES[i]):5.1f} deg): {r:.3f} m")
