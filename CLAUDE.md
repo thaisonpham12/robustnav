@@ -9,7 +9,7 @@ Python 3.12, MuJoCo, Gymnasium, Stable-Baselines3, pytest, ruff
 
 ## Rules
 - I must be able to explain every line. Prefer simple code.
-- I write the first version of astar.py and pid.py myself. Review, do not rewrite.
+- AI may write astar.py and pid.py; I must be able to explain them, and the README must say so.
 - One small feature per branch. Run pytest and ruff before each commit.
 - Every random process takes an explicit seed.
 - Never use test maps for tuning.

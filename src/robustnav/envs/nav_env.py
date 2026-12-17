@@ -35,6 +35,12 @@ def action_to_cmd(action):
     return v, w
 
 
+def cmd_to_action(v, w):
+    """Inverse of action_to_cmd: the action for (v, w), clipped to [-1, 1]^2."""
+    action = np.array([2.0 * v / V_MAX - 1.0, w / W_MAX], dtype=np.float32)
+    return np.clip(action, -1.0, 1.0)
+
+
 def robot_collided(data, robot_geoms, obstacle_geoms):
     """True if a contact in data pairs a robot geom with a wall or obstacle geom.
 
@@ -132,6 +138,15 @@ class NavEnv(gym.Env):
         info = self._info(outcome)
         info["reward_terms"] = terms
         return self._observation(), reward, terminated, truncated, info
+
+    def privileged_info(self):
+        """True pose ((x, y) in m, heading in rad) and the map.
+
+        Privileged: only the A* + PID baseline may use this (section 4.4). It is
+        never part of the observation.
+        """
+        pose = (float(self.data.qpos[0]), float(self.data.qpos[1]), yaw(self.data))
+        return pose, self.nav_map
 
     def _goal_distance(self):
         return math.dist(self.data.qpos[0:2], self.nav_map.goal)

@@ -278,7 +278,7 @@ robustnav/
 │   ├── control/        # astar.py, pid.py, follower.py
 │   ├── rl/             # train.py, policy.py
 │   └── eval/           # run.py, metrics.py, plots.py
-├── scripts/            # kinematics_check.py: đo bảng mục 2.3; map_stats.py: thống kê bản đồ validation; plot_lidar.py: hình tia lidar; random_policy.py: chạy policy ngẫu nhiên, ghi CSV và hình đường đi; topdown_svg.py: vẽ bản đồ dạng SVG
+├── scripts/            # kinematics_check.py: đo bảng mục 2.3; map_stats.py: thống kê bản đồ validation; plot_lidar.py: hình tia lidar; random_policy.py: chạy policy ngẫu nhiên, ghi CSV và hình đường đi; topdown_svg.py: vẽ bản đồ dạng SVG; run_classical.py: chạy A* + PID trên bản đồ train, ghi CSV và hình đường đi
 ├── tests/
 └── results/            # CSV và hình; không commit checkpoint lớn
 ```
@@ -314,7 +314,7 @@ Mỗi giai đoạn là một hoặc vài pull request. Chưa đạt điều ki�
 1. Sinh bản đồ theo seed.
 2. Thêm lidar, va chạm, reward, điều kiện kết thúc.
 3. Chạy `check_env` của Gymnasium (`gymnasium.utils.env_checker`). Giai đoạn này chưa cài Stable-Baselines3 và torch; `check_env` của Stable-Baselines3 chạy ở Giai đoạn 4.
-4. Quay video policy ngẫu nhiên để kiểm tra bằng mắt.
+4. Quay video policy ngẫu nhiên để kiểm tra bằng mắt. **Hoãn tới sau PR 9** (chỉnh A* + PID trên validation), làm trong một PR riêng. Trong lúc chờ, `scripts/random_policy.py` ghi CSV các thành phần reward và hình SVG đường đi.
 
 **Hoàn thành khi:** cùng seed và cùng chuỗi action cho cùng quỹ đạo; toàn bộ test qua.
 

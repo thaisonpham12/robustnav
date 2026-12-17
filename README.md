@@ -17,3 +17,9 @@ pytest
 ruff check .
 ruff format --check .
 ```
+
+## Authorship
+
+`src/robustnav/control/astar.py` and `src/robustnav/control/pid.py` were written
+by an AI assistant (Claude) and reviewed by the project author, who must be able
+to explain every line of them.
