@@ -21,6 +21,8 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Lets tests import scripts/kinematics_check.py, so they use the same measurements
+pythonpath = ["scripts"]
 addopts = "-ra"
 
 [tool.ruff]

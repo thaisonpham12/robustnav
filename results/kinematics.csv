@@ -1,0 +1,9 @@
+condition,friction_scale,payload_frac,t90_s,stop_distance_cm,turn_rate_rad_s,mujoco_version,git_commit
+nominal,1.0,0.0,0.18,5.47,1.472,4.1.0,7f01b6a
+friction x0.7,0.7,0.0,0.18,5.48,1.712,4.1.0,7f01b6a
+friction x0.4,0.4,0.0,0.28,8.58,1.868,4.1.0,7f01b6a
+friction x0.2,0.2,0.0,0.445,14.4,1.973,4.1.0,7f01b6a
+friction x1.6,1.6,0.0,0.18,5.47,1.1,4.1.0,7f01b6a
+payload +20%,1.0,0.2,0.215,6.56,1.364,4.1.0,7f01b6a
+payload +40%,1.0,0.4,0.25,7.65,1.355,4.1.0,7f01b6a
+friction x0.2 + payload +40%,0.2,0.4,0.485,14.42,1.955,4.1.0,7f01b6a

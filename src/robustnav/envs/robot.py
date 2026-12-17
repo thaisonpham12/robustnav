@@ -1,5 +1,6 @@
-"""Robot model loading and command conversion (PROJECT.md section 2.2)."""
+"""Robot model loading, command conversion and state readout (PROJECT.md section 2.2)."""
 
+import math
 from pathlib import Path
 
 import mujoco
@@ -28,3 +29,25 @@ def cmd_to_wheels(v, w):
     w_left = (v - w * WHEEL_SEPARATION / 2) / WHEEL_RADIUS
     w_right = (v + w * WHEEL_SEPARATION / 2) / WHEEL_RADIUS
     return w_left, w_right
+
+
+def drive(model, data, v, w, seconds):
+    """Hold the command (v, w) for the given time, stepping physics every timestep."""
+    data.ctrl[:] = cmd_to_wheels(v, w)
+    for _ in range(round(seconds / model.opt.timestep)):
+        mujoco.mj_step(model, data)
+
+
+def yaw(data):
+    """Heading of the chassis in radians, from its quaternion (w, x, y, z)."""
+    qw, qx, qy, qz = data.qpos[3:7]
+    return math.atan2(2 * (qw * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz))
+
+
+def forward_speed(data):
+    """Chassis velocity along its own heading, in m/s.
+
+    For a free joint, qvel[0:3] is the linear velocity in the world frame.
+    """
+    vx, vy = data.qvel[0], data.qvel[1]
+    return vx * math.cos(yaw(data)) + vy * math.sin(yaw(data))
