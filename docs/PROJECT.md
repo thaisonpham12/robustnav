@@ -114,6 +114,15 @@ Ma sát x1.6 chỉ ảnh hưởng khi quay. Nó không nằm trong bộ điều 
 - Chỉ nhận bản đồ có đường đi trên lưới đã nới vật cản. Giai đoạn 2 kiểm tra bằng BFS với cùng quy tắc di chuyển như A* (8 hướng, không cắt góc), nên không phụ thuộc A*.
 - Mỗi bản đồ sinh ra từ đúng một số nguyên `map_seed`.
 
+**Quy ước chi tiết:**
+
+- Phòng chiếm x, y trong [-4, 4] m, tâm trùng với sàn trong `robot.xml`.
+- Hộp song song với trục tọa độ. Vật cản được phép chồng lên nhau và luôn nằm hoàn toàn trong phòng.
+- Số vật cản là tham số `n_obstacles`, mặc định 6 đến 12. Đổi tham số này sẽ đổi mọi bản đồ, nên phải chốt trước khi train.
+- "Không nằm sát vật cản" nghĩa là: clearance >= 0.25 m tại đúng vị trí xuất phát và đích, và ô lưới chứa chúng còn trống trên lưới đã nới. Chỉ kiểm tra tâm ô là chưa đủ, vì một điểm ở góc ô có thể gần vật cản hơn tâm ô tới 0.07 m.
+- Hướng xuất phát cũng rút từ cùng `map_seed`, phân bố đều trong [-pi, pi).
+- Cách sinh: với mỗi bố trí vật cản, rút lại xuất phát, đích và hướng tối đa 200 lần; hết 200 lần mới rút lại vật cản; sau 50 bố trí thì báo lỗi, nên việc sinh luôn kết thúc. Mọi lần rút lại đều dùng cùng bộ sinh ngẫu nhiên khởi tạo từ `map_seed`, nên mỗi seed vẫn cho đúng một bản đồ. Không rút lại cả bản đồ mỗi lần, vì cách đó thiên về bố trí ít hoặc nhỏ vật cản.
+
 | Tập | `map_seed` | Dùng để |
 |---|---|---|
 | Train | 0 đến 999 | Train PPO |
@@ -198,6 +207,12 @@ Giống hệt PPO về mạng, tham số và số bước. Khác biệt duy nh�
 - A* + PID **không dùng lidar**, nên nhiễu lidar không ảnh hưởng tới nó. Trong bảng kết quả ghi "N/A", không ghi là "bền với nhiễu".
 - So sánh sạch nhất là **PPO với PPO + DR**. A* + PID là mốc tham chiếu về thay đổi vật lý.
 
+### 4.5 Baseline đi thẳng tới đích và độ khó bản đồ
+
+**Baseline đi thẳng tới đích** (làm ở Giai đoạn 3): dùng đúng PID và bộ bám của A* + PID, nhưng điểm cần bám luôn là đích, không có A*. Baseline này không né vật cản. Tỉ lệ thành công của nó cho biết bao nhiêu bản đồ giải được mà không cần lập kế hoạch đường đi. Nếu tỉ lệ này cao, bản đồ quá dễ và phép so sánh các phương pháp mất ý nghĩa. `scripts/map_stats.py` đếm trên tập validation số bản đồ mà đường thẳng từ xuất phát tới đích giữ clearance >= 0.18 m.
+
+**Độ khó bản đồ** (ví dụ `n_obstacles`) được chốt trên tập validation, dựa trên baseline đi thẳng và A* + PID, **trước khi train PPO**. Sau đó giữ nguyên. Không đổi độ khó sau khi đã thấy kết quả PPO hay tập test.
+
 ## 5. Thí nghiệm
 
 ### 5.1 Yếu tố thay đổi
@@ -256,7 +271,7 @@ robustnav/
 │   ├── control/        # astar.py, pid.py, follower.py
 │   ├── rl/             # train.py, policy.py
 │   └── eval/           # run.py, metrics.py, plots.py
-├── scripts/            # kinematics_check.py: đo bảng mục 2.3
+├── scripts/            # kinematics_check.py: đo bảng mục 2.3; map_stats.py: thống kê bản đồ validation
 ├── tests/
 └── results/            # CSV và hình; không commit checkpoint lớn
 ```
