@@ -42,3 +42,11 @@ One entry per experiment. Template:
 - Result (numbers, link to figures): 23/50 validation maps (46%) have a straight line from start to goal with clearance >= 0.18 m (robot radius).
 - Interpretation: about half of the validation maps could be solved without avoiding any obstacle. The straight-to-goal baseline in Phase 3 (PROJECT.md 4.5) will show how many are solved in practice.
 - Next step: decide map difficulty on validation in Phase 3, before PPO training.
+
+## 2026-12-17: Random policy on NavEnv
+- Hypothesis: none; sanity check of NavEnv and its reward terms before PPO.
+- Change (chỉ một thay đổi): first run of NavEnv (C0: friction 1.0, payload 0, lidar noise 0).
+- Command / config / commit: `python scripts/random_policy.py` at commit a7aa44c; training maps 0-4, reset seed = episode index, action_space seeded with 0.
+- Result (số liệu, link hình): all 5 episodes ended in collision after 15, 15, 37, 63 and 76 steps; returns -9.68 to -12.42, collision term -10 each, goal term 0. Mean reset 19.2 ms over 5 resets (min 13.6, max 29.6); 1331 env steps/s over 206 steps, resets excluded. `results/random_policy.csv`, `results/random_policy/map_*.svg`.
+- Interpretation: the random policy collides quickly, so the collision penalty dominates its return. Timing comes from only 5 resets and 206 steps on one machine.
+- Next step: review the path SVGs; video of a random policy in its own PR.

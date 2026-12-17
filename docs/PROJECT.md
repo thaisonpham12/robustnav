@@ -278,7 +278,7 @@ robustnav/
 │   ├── control/        # astar.py, pid.py, follower.py
 │   ├── rl/             # train.py, policy.py
 │   └── eval/           # run.py, metrics.py, plots.py
-├── scripts/            # kinematics_check.py: đo bảng mục 2.3; map_stats.py: thống kê bản đồ validation; plot_lidar.py: hình tia lidar
+├── scripts/            # kinematics_check.py: đo bảng mục 2.3; map_stats.py: thống kê bản đồ validation; plot_lidar.py: hình tia lidar; random_policy.py: chạy policy ngẫu nhiên, ghi CSV và hình đường đi; topdown_svg.py: vẽ bản đồ dạng SVG
 ├── tests/
 └── results/            # CSV và hình; không commit checkpoint lớn
 ```
@@ -313,7 +313,7 @@ Mỗi giai đoạn là một hoặc vài pull request. Chưa đạt điều ki�
 
 1. Sinh bản đồ theo seed.
 2. Thêm lidar, va chạm, reward, điều kiện kết thúc.
-3. Chạy `check_env` của Stable-Baselines3.
+3. Chạy `check_env` của Gymnasium (`gymnasium.utils.env_checker`). Giai đoạn này chưa cài Stable-Baselines3 và torch; `check_env` của Stable-Baselines3 chạy ở Giai đoạn 4.
 4. Quay video policy ngẫu nhiên để kiểm tra bằng mắt.
 
 **Hoàn thành khi:** cùng seed và cùng chuỗi action cho cùng quỹ đạo; toàn bộ test qua.
@@ -333,10 +333,11 @@ Mỗi giai đoạn là một hoặc vài pull request. Chưa đạt điều ki�
 
 ### Giai đoạn 4: PPO
 
-1. Chạy thử ngắn để chắc rằng train, lưu và nạp model hoạt động.
-2. Train trên phòng trống.
-3. Thêm vật cản.
-4. Train đủ các seed và chọn checkpoint trên validation.
+1. Cài Stable-Baselines3 và torch, chạy `check_env` của Stable-Baselines3 trên env.
+2. Chạy thử ngắn để chắc rằng train, lưu và nạp model hoạt động.
+3. Train trên phòng trống.
+4. Thêm vật cản.
+5. Train đủ các seed và chọn checkpoint trên validation.
 
 **Hoàn thành khi:** PPO vượt xa policy ngẫu nhiên và learning curve đã phẳng.
 

@@ -1,0 +1,6 @@
+episode,map_seed,action_seed,outcome,steps,return,progress,goal,collision,step,git_commit
+0,0,0,collision,37,-11.2873,-0.9173,0.0000,-10.0000,-0.3700,a7aa44c
+1,1,0,collision,15,-9.6834,0.4666,0.0000,-10.0000,-0.1500,a7aa44c
+2,2,0,collision,15,-9.8760,0.2740,0.0000,-10.0000,-0.1500,a7aa44c
+3,3,0,collision,63,-12.4150,-1.7850,0.0000,-10.0000,-0.6300,a7aa44c
+4,4,0,collision,76,-10.8346,-0.0746,0.0000,-10.0000,-0.7600,a7aa44c
