@@ -143,6 +143,13 @@ Ma sát x1.6 chỉ ảnh hưởng khi quay. Nó không nằm trong bộ điều 
 
 Dùng sin và cos thay cho góc để tránh bước nhảy tại ±180 độ. Các tia cách nhau 10 độ, nên vật cản bán kính 0.2 m chỉ chắc chắn bị ít nhất một tia chạm khi tâm cách lidar dưới khoảng 2.3 m. Đây là hạn chế chấp nhận được và cần ghi trong README. Cộng nhiễu lidar theo mét, rồi mới cắt về [0, 3] và chuẩn hóa.
 
+**Quy ước lidar:**
+
+- Tia luôn nằm ngang, kể cả khi thân robot bị nghiêng; gốc tia là tâm thân (cách sàn 0.09 m). Tia 0 hướng về phía trước, các tia tiếp theo đi ngược chiều kim đồng hồ.
+- `scan()` cần MuJoCo đã đặt vị trí tường và vật cản: sau mỗi lần reset phải gọi `mj_forward` trước khi đo. Nếu không, khoảng cách sai mà không báo lỗi.
+- Hàm thêm nhiễu luôn rút số ngẫu nhiên, kể cả khi độ lệch chuẩn bằng 0, nên bộ sinh ngẫu nhiên tiến như nhau ở mọi mức nhiễu.
+- Tia không chạm gì (trả về 3.0) cũng được cộng nhiễu trước khi cắt, nên có thể đọc thấp hơn 3.0 một chút.
+
 ### 3.2 Action
 
 Vector `a` gồm 2 số trong [-1, 1]:
@@ -267,11 +274,11 @@ robustnav/
 ├── docs/PROJECT.md
 ├── configs/            # env.yaml, ppo.yaml, ppo_dr.yaml, eval.yaml
 ├── src/robustnav/
-│   ├── envs/           # nav_env.py, robot.xml, robot.py, maps.py, lidar.py, perturb.py
+│   ├── envs/           # nav_env.py, robot.xml, robot.py, maps.py, scene.py, lidar.py, perturb.py
 │   ├── control/        # astar.py, pid.py, follower.py
 │   ├── rl/             # train.py, policy.py
 │   └── eval/           # run.py, metrics.py, plots.py
-├── scripts/            # kinematics_check.py: đo bảng mục 2.3; map_stats.py: thống kê bản đồ validation
+├── scripts/            # kinematics_check.py: đo bảng mục 2.3; map_stats.py: thống kê bản đồ validation; plot_lidar.py: hình tia lidar
 ├── tests/
 └── results/            # CSV và hình; không commit checkpoint lớn
 ```
