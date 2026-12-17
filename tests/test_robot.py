@@ -120,13 +120,45 @@ def test_stop(sim):
     assert abs(data.qpos[0] - x_stopped) < 0.001
 
 
-@pytest.mark.parametrize("w, sign", [(1.0, +1), (-1.0, -1)], ids=["left", "right"])
+@pytest.mark.parametrize("w, sign", [(2.0, +1), (-2.0, -1)], ids=["left", "right"])
 def test_turn_in_place(sim, w, sign):
     model, data = sim
-    x0, y0, yaw0 = data.qpos[0], data.qpos[1], yaw(data)
+    x0, y0 = data.qpos[0], data.qpos[1]
+    # Skip the first 1 s so the robot reaches a steady turn
     drive(model, data, 0.0, w, 1.0)
-    turned = yaw(data) - yaw0
-    # w > 0 turns left (counter-clockwise seen from above): yaw increases
-    assert sign * turned > 0.2
+    # Average yaw rate over the next 2 s, sampled every physics step.
+    # For a free joint, qvel[5] is the angular velocity about the chassis z axis;
+    # on a flat floor that is the yaw rate.
+    rates = []
+    for _ in range(round(2.0 / model.opt.timestep)):
+        mujoco.mj_step(model, data)
+        rates.append(data.qvel[5])
+    mean_rate = sum(rates) / len(rates)
+    # w > 0 turns left (counter-clockwise seen from above): yaw rate positive
+    assert sign * mean_rate >= 1.0, f"mean yaw rate {mean_rate:.3f} rad/s for w = {w}"
     # Turning in place: the center barely moves
     assert math.hypot(data.qpos[0] - x0, data.qpos[1] - y0) < 0.03
+
+
+def test_no_wheel_chassis_contacts_at_rest(sim):
+    model, data = sim
+    chassis = model.body("chassis").id
+    wheels = {model.body("wheel_left").id, model.body("wheel_right").id}
+    assert data.ncon > 0  # the robot rests on the floor, so the loop below is not empty
+    for contact in data.contact[: data.ncon]:
+        bodies = {model.geom_bodyid[contact.geom1], model.geom_bodyid[contact.geom2]}
+        assert not (chassis in bodies and bodies & wheels), "wheel touches chassis"
+
+
+def test_casters_without_priority_block_driving():
+    """Regression test for the pitfall in PROJECT.md 7: without priority, the floor's
+    0.8 friction applies to the casters and the robot cannot reach 0.54 m/s."""
+    model = load_model()
+    for name in ("caster_front", "caster_back"):
+        geom_id = model.geom(name).id
+        assert model.geom_priority[geom_id] == 1  # robot.xml sets it
+        model.geom_priority[geom_id] = 0  # remove it in memory only
+    data = mujoco.MjData(model)
+    drive(model, data, 0.0, 0.0, 0.5)
+    drive(model, data, 0.6, 0.0, 2.0)
+    assert forward_speed(data) < 0.54
