@@ -6,18 +6,22 @@ import random
 import numpy as np
 import pytest
 
+from robustnav.envs import maps
 from robustnav.envs.maps import (
     CELL_SIZE,
     GRID_CELLS,
     INFLATION,
+    OBSTACLE_ATTEMPTS,
     ROOM_HALF,
     TEST_SEEDS,
     TRAIN_SEEDS,
     VALIDATION_SEEDS,
     Obstacle,
+    clearance,
     generate_map,
     has_path,
     occupancy_grid,
+    segment_clearance,
     world_to_cell,
 )
 
@@ -97,15 +101,55 @@ def test_maps_follow_spec(all_maps):
 
 def test_start_and_goal_are_clear_of_obstacles(all_maps):
     for m in all_maps:
+        # Their grid cells are free...
         blocked = occupancy_grid(m.obstacles)
         assert not blocked[world_to_cell(*m.start)]
         assert not blocked[world_to_cell(*m.goal)]
+        # ...and so are the exact positions, which can be up to 0.07 m closer
+        # to an obstacle than the cell center
+        assert clearance(m.obstacles, *m.start) >= INFLATION
+        assert clearance(m.obstacles, *m.goal) >= INFLATION
 
 
 def test_every_map_has_a_path(all_maps):
     for m in all_maps:
         blocked = occupancy_grid(m.obstacles)
         assert has_path(blocked, world_to_cell(*m.start), world_to_cell(*m.goal)), m.seed
+
+
+# ---------------------------------------------------------------------------
+# Obstacle count parameter and termination
+# ---------------------------------------------------------------------------
+
+
+def test_obstacle_count_parameter():
+    for seed in VALIDATION_SEEDS[:10]:
+        assert 3 <= len(generate_map(seed, n_obstacles=(3, 5)).obstacles) <= 5
+        assert len(generate_map(seed, n_obstacles=(0, 0)).obstacles) == 0
+
+
+@pytest.mark.parametrize("n_obstacles", [(5, 4), (-1, 3)])
+def test_invalid_obstacle_count_raises(n_obstacles):
+    with pytest.raises(ValueError):
+        generate_map(0, n_obstacles=n_obstacles)
+
+
+def test_generation_terminates_when_no_map_is_valid(monkeypatch):
+    # Pretend no path ever exists. Generation must stop with an error, not hang.
+    # The grid is built once per obstacle layout, so counting those calls also
+    # shows that start and goal are redrawn on the same obstacles first, and the
+    # obstacles are redrawn only OBSTACLE_ATTEMPTS times.
+    grids_built = []
+
+    def counting_grid(obstacles):
+        grids_built.append(obstacles)
+        return occupancy_grid(obstacles)
+
+    monkeypatch.setattr(maps, "occupancy_grid", counting_grid)
+    monkeypatch.setattr(maps, "has_path", lambda blocked, start, goal: False)
+    with pytest.raises(RuntimeError):
+        generate_map(0)
+    assert len(grids_built) == OBSTACLE_ATTEMPTS
 
 
 # ---------------------------------------------------------------------------
@@ -148,6 +192,26 @@ def test_grid_inflates_box():
 def test_inflation_matches_spec():
     assert INFLATION == pytest.approx(0.25)
     assert CELL_SIZE == pytest.approx(0.1)
+
+
+# ---------------------------------------------------------------------------
+# Clearance along a straight segment
+# ---------------------------------------------------------------------------
+
+
+def test_segment_clearance_empty_room():
+    # Points on the segment are at most 1 m from the center: 3 m from the walls
+    assert segment_clearance([], (-1.0, 0.0), (1.0, 0.0)) == pytest.approx(3.0)
+
+
+def test_segment_clearance_passes_circle():
+    circle = Obstacle("circle", 0.0, 1.0, 0.5)
+    assert segment_clearance([circle], (-1.0, 0.0), (1.0, 0.0)) == pytest.approx(0.5)
+
+
+def test_segment_clearance_through_box():
+    box = Obstacle("box", 0.0, 0.0, 0.3)
+    assert segment_clearance([box], (-1.0, 0.0), (1.0, 0.0)) == 0.0
 
 
 # ---------------------------------------------------------------------------
