@@ -267,11 +267,11 @@ robustnav/
 ├── docs/PROJECT.md
 ├── configs/            # env.yaml, ppo.yaml, ppo_dr.yaml, eval.yaml
 ├── src/robustnav/
-│   ├── envs/           # nav_env.py, robot.xml, robot.py, maps.py, lidar.py, perturb.py
+│   ├── envs/           # nav_env.py, robot.xml, robot.py, maps.py, scene.py, lidar.py, perturb.py
 │   ├── control/        # astar.py, pid.py, follower.py
 │   ├── rl/             # train.py, policy.py
 │   └── eval/           # run.py, metrics.py, plots.py
-├── scripts/            # kinematics_check.py: đo bảng mục 2.3; map_stats.py: thống kê bản đồ validation
+├── scripts/            # kinematics_check.py: đo bảng mục 2.3; map_stats.py: thống kê bản đồ validation; plot_lidar.py: hình tia lidar
 ├── tests/
 └── results/            # CSV và hình; không commit checkpoint lớn
 ```
